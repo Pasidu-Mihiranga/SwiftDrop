@@ -36,7 +36,7 @@ jobs:
       # Pull requests run the dev slice; the full stack is a manual run (Actions, Run workflow).
       SWIFTDROP_PROFILE: ${{ inputs.profile || 'dev' }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: azure/setup-helm@v4
         with:
           version: v3.16.3
