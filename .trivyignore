@@ -17,6 +17,9 @@ CVE-2026-42010
 CVE-2026-31789
 # node-tar inside node:22.20.0-alpine
 CVE-2026-59873
+# cross-spawn inside node:22.20.0-alpine. Command injection only when spawning
+# Windows batch files. This cluster is Linux, and Node 22.23.5 still bundles 7.0.6.
+CVE-2026-137199
 # OpenJDK inside quay.io/keycloak/keycloak:26.8.1
 CVE-2026-114938
 # Go stdlib inside mongo:7.0.45 and postgres:16.15-alpine
