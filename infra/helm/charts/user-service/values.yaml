@@ -23,3 +23,5 @@ secretRefs: ["swiftdrop-app-secrets"]
 config:
   DB_NAME: users_db
   DB_USER: user_svc
+  # In-cluster Keycloak for the Admin REST API (user list, invitations, courier directory).
+  KEYCLOAK_INTERNAL_URL: http://keycloak:8080

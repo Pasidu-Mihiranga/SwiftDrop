@@ -9,6 +9,8 @@
 global:
   commonConfig:
     KEYCLOAK_ISSUER: https://auth.swiftdrop.sapunipathirana.me/realms/swiftdrop
+    # Admin API calls stay inside the cluster. The public issuer above is only for tokens.
+    KEYCLOAK_INTERNAL_URL: http://keycloak:8080
 
 ingress:
   annotations:
@@ -32,6 +34,8 @@ web:
     AUTH_KEYCLOAK_ISSUER: https://auth.swiftdrop.sapunipathirana.me/realms/swiftdrop
     AUTH_KEYCLOAK_INTERNAL_URL: http://keycloak:8080/realms/swiftdrop
     KEYCLOAK_PUBLIC_URL: https://auth.swiftdrop.sapunipathirana.me
+    ADDRESS_SEARCH_ENABLED: "true"
+    ADDRESS_SEARCH_ATTRIBUTION: Address search data (c) OpenStreetMap contributors
 api-gateway:
   nodeSelector:
     role: apps
@@ -42,6 +46,14 @@ pricing-service:
     role: apps
   config:
     MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://alloy.observability.svc.cluster.local:4318/v1/traces
+    # Public Nominatim, one request a second, answers cached for a day. The service sends the
+    # user agent and email on every search. This demo is light enough for that policy.
+    GEOCODER_URL: https://nominatim.openstreetmap.org
+    GEOCODER_USER_AGENT: SwiftDrop/1.0 (https://swiftdrop.sapunipathirana.me)
+    GEOCODER_EMAIL: hello@swiftdrop.lk
+    GEOCODER_COUNTRY_CODES: lk
+    GEOCODER_CONNECT_TIMEOUT: PT2S
+    GEOCODER_READ_TIMEOUT: PT8S
 user-service:
   nodeSelector:
     role: apps
@@ -58,6 +70,8 @@ parcel-service:
 dispatch-service:
   nodeSelector:
     role: apps
+  config:
+    USER_SERVICE_URL: http://user-service:8081
 reporting-service:
   nodeSelector:
     role: apps

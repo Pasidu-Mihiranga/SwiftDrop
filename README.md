@@ -492,6 +492,8 @@ ghcr.io/pasidu-mihiranga/swiftdrop-<service>:1.2.3             # on a v1.2.3 tag
 | [doc/deploy](doc/deploy/01-two-node-architecture.md) | Two-node k3s layout, Elastic IPs, and the phase checklist |
 | [doc/03-team-contribution.md](doc/03-team-contribution.md) | Contribution sheet |
 | [doc/06-integration-guide.md](doc/06-integration-guide.md) | How the services integrate |
+| [doc/09-deployment-architecture.md](doc/09-deployment-architecture.md) | AWS, k3s, Helm, ConfigMaps, Secrets, and the deploy path |
+| [doc/10-m2-pricing-implementation.md](doc/10-m2-pricing-implementation.md) | Pricing service design, fee pipeline, API, and file map |
 | [contracts/](contracts/) | OpenAPI contracts per service and Kafka event JSON Schemas |
 | [doc/test-reports](doc/test-reports/SUMMARY.md) | Coverage summary and HTML test reports |
 
