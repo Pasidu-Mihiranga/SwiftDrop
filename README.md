@@ -27,6 +27,7 @@ everyone follows the parcel live; and an AI assistant answers questions with the
 
 - [What it does](#what-it-does)
 - [Architecture](#architecture)
+- [Running cluster](#running-cluster)
 - [Technology](#technology)
 - [Screenshots](#screenshots)
 - [Getting started](#getting-started)
@@ -77,6 +78,36 @@ outside systems: e-mail and SMS, signed merchant webhooks, and the LLM provider.
 More system figures: [data model of every database](doc/diagrams/system/system-er-diagram.png) and the
 [EER diagram of the whole domain](doc/diagrams/system/system-eer-diagram.png). Every milestone's figures are indexed in
 [doc/diagrams](doc/diagrams/README.md).
+
+### Running cluster
+
+The live demo is deployed from branch **`deploy/k3s-two-node`**, not from `main`. That branch owns the two-node
+k3s install, the deploy workflow, and the deployment docs. Pushes to `deploy/k3s-two-node` update the running
+cluster after CI for that commit succeeds.
+
+The recorded demo is [k3s](https://docs.k3s.io/) (Kubernetes) on two EC2 instances in `ap-southeast-2`. It is not
+EKS. Terraform in `infra/terraform` creates the instances. Helm release `swiftdrop` in namespace `swiftdrop`
+installs the platform. The full picture of AWS, k3s, Helm, ConfigMaps, Secrets, and the git-push deploy path is in
+the [deployment architecture](https://github.com/Pasidu-Mihiranga/SwiftDrop/blob/deploy/k3s-two-node/doc/09-deployment-architecture.md)
+document on that branch. The shorter two-node layout is in
+[doc/deploy/01-two-node-architecture.md](https://github.com/Pasidu-Mihiranga/SwiftDrop/blob/deploy/k3s-two-node/doc/deploy/01-two-node-architecture.md).
+
+| Node | Machine | Kubernetes | What runs there |
+|---|---|---|---|
+| Apps | `m7i-flex.large` (2 vCPU, 8 GiB), Elastic IP `52.62.242.130` | server, label `role=apps` | web, the gateway, all ten services, ingress-nginx |
+| Data | `m7i-flex.large`, Elastic IP `3.107.221.0` | agent, label `role=data` | Postgres, Redis, Kafka, MongoDB, RustFS, Keycloak, Mailpit, cert-manager |
+
+| What | URL |
+|---|---|
+| Web | https://swiftdrop.sapunipathirana.me |
+| API | https://api.swiftdrop.sapunipathirana.me |
+| Keycloak | https://auth.swiftdrop.sapunipathirana.me |
+
+Checkout the deploy branch for cluster scripts, Helm two-node values, and the phase checklist:
+
+```bash
+git checkout deploy/k3s-two-node
+```
 
 ## Technology
 
@@ -365,7 +396,13 @@ results, are in [doc/test-reports/SUMMARY.md](doc/test-reports/SUMMARY.md); the 
 | `ci-platform.yml` | Compose config, Keycloak realm, contract files |
 | `helm.yml`, `helm-e2e.yml` | Lint and render the charts; install on kind and run the M2 demo end to end |
 | `release.yml` | Build every image, scan it with Trivy, push to GHCR with provenance and an SBOM |
+| `deploy-k3s.yml` | On `deploy/k3s-two-node` (and `main` when that workflow is present): wait until CI for that commit succeeds, then update the running two-node cluster from that branch |
 | `no-emoji.yml` | Keeps emojis out of code, commits and pull requests |
+
+The public k3s demo is kept on **`deploy/k3s-two-node`**. That is the branch currently deployed. See
+[Running cluster](#running-cluster) and the
+[deployment architecture](https://github.com/Pasidu-Mihiranga/SwiftDrop/blob/deploy/k3s-two-node/doc/09-deployment-architecture.md)
+doc for AWS, Helm, and how a push becomes a running pod.
 
 Kubernetes: `infra/helm` holds a library chart, one thin chart per service and an umbrella chart with dev
 datastores and an NGINX ingress. `SWIFTDROP_PROFILE=full ./scripts/kind-deploy.sh` installs every service on kind;
@@ -413,6 +450,8 @@ ghcr.io/pasidu-mihiranga/swiftdrop-<service>:1.2.3             # on a v1.2.3 tag
 | [doc/02-implementation-plan.md](doc/02-implementation-plan.md) | Phases, testing, DevOps, demo checklist |
 | [doc/03-team-contribution.md](doc/03-team-contribution.md) | Contribution sheet |
 | [doc/06-integration-guide.md](doc/06-integration-guide.md) | How the services integrate |
+| [Deployment architecture (on `deploy/k3s-two-node`)](https://github.com/Pasidu-Mihiranga/SwiftDrop/blob/deploy/k3s-two-node/doc/09-deployment-architecture.md) | AWS, k3s, Helm, ConfigMaps, Secrets, and the deploy path for the live two-node cluster |
+| [Two-node layout (on `deploy/k3s-two-node`)](https://github.com/Pasidu-Mihiranga/SwiftDrop/blob/deploy/k3s-two-node/doc/deploy/01-two-node-architecture.md) | Apps/data node layout, Elastic IPs, and the phase checklist |
 | [contracts/](contracts/) | OpenAPI contracts per service and Kafka event JSON Schemas |
 | [doc/test-reports](doc/test-reports/SUMMARY.md) | Coverage summary and HTML test reports |
 
